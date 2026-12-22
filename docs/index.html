@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Germany's Airport Fragility Index</title>
+<style>
+:root{color-scheme:light;--page:#f5f6f8;--card:#fff;--ink:#191919;--muted:#626262;--line:#e2e4e8;--track:#eceef1;--s1:#257de0;--s2:#f47230}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101010;--card:#191919;--ink:#efefef;--muted:#a3a3a3;--line:#333;--track:#2a2a2a;--s1:#338ced;--s2:#e76624}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:auto;padding:32px 20px 48px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 8px;max-width:24ch}
+h2{font-size:19px;margin:0 0 4px}h3{font-size:15px;margin:20px 0 6px}
+p{margin:0 0 12px;max-width:70ch}.muted{color:var(--muted);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:24px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
+.tile b{display:block;font-size:32px;line-height:1.2}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.weights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.weights label{font-size:14px}.weights input{width:100%;accent-color:var(--s1)}
+button{font:inherit;color:inherit}
+.reset{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:14px;cursor:pointer}
+.row{display:grid;grid-template-columns:24px minmax(110px,170px) 1fr 38px;gap:8px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:14px}
+.row:hover{background:var(--track)}.row[aria-pressed=true]{background:var(--track);font-weight:600}
+.row .n,.num{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--track);border-radius:0 4px 4px 0}.row:hover .bar,.row[aria-pressed=true] .bar{background:var(--line)}
+.bar i{display:block;height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.city{display:grid;grid-template-columns:minmax(100px,150px) 1fr 74px;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.facts b{display:block;font-size:22px}
+.legend{display:flex;gap:16px;font-size:14px;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--muted);font-size:12px}
+.section{margin-top:16px}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:6px;font-size:13px;display:none;white-space:pre;z-index:9}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Dresden is the most fragile of 19 German airports</h1>
+<p>Compared on three weaknesses: passengers still missing since 2019, destinations lost, and dependence on a few cities.</p>
+<div class="tiles" id="tiles"></div>
+<div class="cols">
+  <section class="card">
+    <h2>Fragility score</h2>
+    <p class="muted">0 is the least fragile, 100 the most. Move the sliders to weigh the parts differently, and pick an airport for its details.</p>
+    <div class="weights" id="weights"></div>
+    <button class="reset" id="reset">Reset to equal weights</button>
+    <div id="ranking" style="margin-top:12px"></div>
+  </section>
+  <section class="card" id="detail" aria-live="polite"></section>
+</div>
+<section class="card section">
+  <h2>Domestic flying is what collapsed</h2>
+  <p class="muted">2024 passengers as a share of 2019. Airports where at least 5% of 2019 passengers were domestic.</p>
+  <div class="legend"><span><i style="background:var(--s1)"></i>Domestic</span><span><i style="background:var(--s2)"></i>International</span></div>
+  <div id="dots"></div>
+</section>
+<section class="card section">
+  <h2>Dresden fell far behind similar airports abroad</h2>
+  <p class="muted">2024 passengers as a share of 2019. These are the 10 airports outside Germany most like Dresden in 2019 by size, domestic share, past growth and concentration.</p>
+  <div id="twins"></div>
+</section>
+<section class="card section">
+  <h2>The score describes weakness, but doesn't predict it</h2>
+  <p>Tested on 171 to 195 European airports in three five-year windows, with rules fixed beforehand. Knowing only an airport's size works at least as well.</p>
+  <p class="muted">How often each signal rates the airport that failed as riskier than one that didn't. 50% is guessing. Large dot: average. Small dots: the three windows.</p>
+  <div id="auc"></div>
+</section>
+<section class="card section">
+  <h2>All numbers</h2>
+  <div class="scroll"><table id="table"></table></div>
+</section>
+<section class="card section">
+  <h2>What this can't tell you</h2>
+  <p>Eurostat hides small routes, so lost destinations are only counted where the 2019 traffic was large enough to judge. Route data ends in 2024. Losses to Russia, Ukraine and Belarus are left out of the lost-destination part. Only Dresden's place is stable: the order below it depends on the weights. The score is a snapshot, not a forecast.</p>
+  <p class="muted">Data: Eurostat avia_paoa and avia_par_de. Domestic passengers count once at each end of the flight.</p>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+const {airports,summary,backtest}={"airports": [{"name": "Dresden", "score": 82.4, "low": 1, "high": 2, "points": [100.0, 80.3, 67.0], "recovery": 55.4, "lost": 23.2, "hhi": 1592.0, "top3": 61.8, "domestic": 46.9, "domesticShare": 58.6, "international": 67.3, "pax": 880855, "lostList": "Amsterdam, Basel-Mulhouse, Cologne/Bonn, Stuttgart", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [932907, 217853, 138270, 339770, 423450, 437670, 432416], "intl": [658127, 162369, 187737, 494756, 497514, 443185, 450026], "cities": [["Frankfurt", 243231], ["Munich", 151480], ["Antalya", 149256], ["Palma de Mallorca", 111106], ["Zurich", 60481], ["Düsseldorf", 42045]]}, {"name": "Nuremberg", "score": 41.7, "low": 1, "high": 14, "points": [4.5, 100.0, 20.5], "recovery": 98.0, "lost": 28.9, "hhi": 544.0, "top3": 33.0, "domestic": 35.4, "domesticShare": 17.2, "international": 111.1, "pax": 4007520, "lostList": "Düsseldorf, Hamburg, Milan, Munich, Rome, Vienna, Warsaw, Zurich", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [704951, 128797, 54644, 156116, 212201, 249450, 282445], "intl": [3382396, 767572, 990760, 3097206, 3693365, 3758070, 4205109], "cities": [["Antalya", 552971], ["Palma de Mallorca", 437134], ["Istanbul", 334356], ["Frankfurt", 240577], ["Amsterdam", 212766], ["Hurghada", 177285]]}, {"name": "Leipzig/Halle", "score": 36.3, "low": 3, "high": 7, "points": [35.4, 35.6, 37.8], "recovery": 84.2, "lost": 10.3, "hhi": 934.0, "top3": 44.3, "domestic": 45.0, "domesticShare": 25.5, "international": 97.7, "pax": 2195121, "lostList": "Cologne/Bonn, Düsseldorf, Stuttgart", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [664320, 106313, 62582, 205584, 288619, 299253, 290477], "intl": [1941331, 419678, 600569, 1343910, 1804833, 1895868, 1821035], "cities": [["Antalya", 439821], ["Hurghada", 279222], ["Frankfurt", 253373], ["Palma de Mallorca", 251733], ["Heraklion", 105457], ["Gran Canaria", 86822]]}, {"name": "Bremen", "score": 34.1, "low": 3, "high": 7, "points": [40.8, 20.4, 41.2], "recovery": 81.8, "lost": 5.9, "hhi": 1011.0, "top3": 45.3, "domestic": 75.9, "domesticShare": 38.5, "international": 85.5, "pax": 1885743, "lostList": "Girona, Paris", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [888288, 250079, 247101, 506919, 648587, 674258, 691346], "intl": [1417075, 344146, 382212, 984102, 1157582, 1211485, 1299740], "cities": [["Munich", 359547], ["Frankfurt", 283474], ["Palma de Mallorca", 211610], ["Amsterdam", 170765], ["Antalya", 158271], ["London", 156682]]}, {"name": "Paderborn/Lippstadt", "score": 33.3, "low": 1, "high": 17, "points": [0.0, 0.0, 100.0], "recovery": 118.0, "lost": 0.0, "hhi": 2334.0, "top3": 77.1, "domestic": 64.4, "domesticShare": 24.0, "international": 135.0, "pax": 814813, "lostList": "", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [165691, 25589, 12434, 38392, 79403, 106718, 40371], "intl": [524705, 65763, 113585, 459401, 640229, 708095, 669104], "cities": [["Antalya", 301059], ["Palma de Mallorca", 222449], ["Munich", 104672], ["Alicante", 36606], ["Heraklion", 30050], ["Hurghada", 28520]]}, {"name": "Stuttgart", "score": 30.8, "low": 2, "high": 11, "points": [62.8, 19.0, 10.7], "recovery": 72.0, "lost": 5.5, "hhi": 323.0, "top3": 22.3, "domestic": 38.6, "domesticShare": 24.6, "international": 82.8, "pax": 9138250, "lostList": "Bremen, Dresden, Düsseldorf, Hannover", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [3122034, 794424, 498833, 930708, 1159292, 1204786, 1141266], "intl": [9578394, 2403875, 3068514, 6040797, 7261714, 7933464, 8430731], "cities": [["Istanbul", 820101], ["Palma de Mallorca", 622453], ["Antalya", 599344], ["London", 366846], ["Barcelona", 364088], ["Berlin", 337920]]}, {"name": "Münster/Osnabrück", "score": 28.2, "low": 3, "high": 18, "points": [0.0, 0.0, 84.7], "recovery": 132.8, "lost": 0.0, "hhi": 1989.0, "top3": 73.1, "domestic": 79.7, "domesticShare": 38.4, "international": 165.8, "pax": 1293887, "lostList": "", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [373872, 89875, 72402, 161193, 247954, 297949, 235666], "intl": [600553, 128421, 281762, 676642, 747921, 995938, 1027234], "cities": [["Antalya", 392747], ["Palma de Mallorca", 347237], ["Munich", 205486], ["Frankfurt", 90792], ["Pristina", 60044], ["Heraklion", 45294]]}, {"name": "Karlsruhe/Baden-Baden", "score": 27.7, "low": 3, "high": 15, "points": [0.0, 61.9, 21.2], "recovery": 133.8, "lost": 17.9, "hhi": 560.0, "top3": 31.5, "domestic": 1.2, "domesticShare": 5.2, "international": 141.1, "pax": 1785181, "lostList": "Berlin, Rome", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [69002, 851, 1229, 1622, 1275, 833, 1236], "intl": [1264891, 385466, 607472, 1299248, 1729565, 1784348, 2255639], "cities": [["Palma de Mallorca", 308792], ["London", 147504], ["Girona", 105709], ["Alicante", 80104], ["Malaga", 65560], ["Porto", 63006]]}, {"name": "Hannover", "score": 24.1, "low": 7, "high": 11, "points": [38.1, 11.8, 22.6], "recovery": 83.0, "lost": 3.4, "hhi": 591.0, "top3": 33.8, "domestic": 63.7, "domesticShare": 16.8, "international": 86.8, "pax": 5215861, "lostList": "Stuttgart", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [1054463, 241652, 207986, 514776, 643080, 671488, 677687], "intl": [5232621, 1204102, 1845311, 3440493, 3946795, 4544373, 4655163], "cities": [["Antalya", 786898], ["Istanbul", 514528], ["Palma de Mallorca", 461062], ["Munich", 372283], ["Frankfurt", 297025], ["Hurghada", 233148]]}, {"name": "Berlin", "score": 23.4, "low": 3, "high": 17, "points": [64.1, 0.0, 6.2], "recovery": 71.4, "lost": 0.0, "hhi": 222.0, "top3": 15.4, "domestic": 35.6, "domesticShare": 23.2, "international": 82.3, "pax": 25445410, "lostList": "", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [8272817, 2044830, 1392662, 2537092, 2980311, 2941115, 3021061], "intl": [27354469, 7039218, 8536681, 17294984, 20074111, 22504295, 23013900], "cities": [["London", 1613402], ["Frankfurt", 1166945], ["Istanbul", 1131262], ["Paris", 1058690], ["Munich", 918533], ["Zurich", 861501]]}, {"name": "Cologne/Bonn", "score": 23.2, "low": 6, "high": 14, "points": [42.8, 11.4, 15.3], "recovery": 80.9, "lost": 3.3, "hhi": 427.0, "top3": 29.1, "domestic": 26.1, "domesticShare": 25.3, "international": 99.5, "pax": 9994073, "lostList": "Copenhagen, Dresden, Warsaw", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [3121317, 699697, 335296, 653281, 773026, 813782, 694142], "intl": [9229512, 2376280, 3911884, 8089188, 8975922, 9180291, 9353298], "cities": [["Antalya", 1022489], ["Palma de Mallorca", 970977], ["Istanbul", 911878], ["London", 643553], ["Munich", 495205], ["Vienna", 391057]]}, {"name": "Düsseldorf", "score": 20.3, "low": 4, "high": 15, "points": [48.0, 6.6, 6.4], "recovery": 78.6, "lost": 1.9, "hhi": 228.0, "top3": 18.5, "domestic": 38.8, "domesticShare": 16.6, "international": 86.5, "pax": 20016636, "lostList": "Abu Dhabi, Dresden", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [4237555, 1057339, 705123, 1305767, 1590955, 1642487, 1654071], "intl": [21238899, 5504459, 7233677, 14743014, 17502463, 18374149, 19355937], "cities": [["Palma de Mallorca", 1355713], ["Istanbul", 1223824], ["Antalya", 1119151], ["Munich", 912267], ["London", 618215], ["Dubai", 580488]]}, {"name": "Hamburg", "score": 19.8, "low": 9, "high": 13, "points": [31.8, 16.3, 11.4], "recovery": 85.8, "lost": 4.7, "hhi": 340.0, "top3": 22.5, "domestic": 56.6, "domesticShare": 29.6, "international": 98.2, "pax": 14828359, "lostList": "Cologne/Bonn, Nuremberg", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [5116843, 1464273, 1288823, 2370964, 2792888, 2895966, 2955524], "intl": [12157186, 3091455, 4024901, 8718958, 10762380, 11932393, 11814971], "cities": [["Munich", 1281162], ["Frankfurt", 1083271], ["Palma de Mallorca", 967394], ["London", 861547], ["Istanbul", 818986], ["Zurich", 585980]]}, {"name": "Niederrhein (Weeze)", "score": 14.9, "low": 5, "high": 17, "points": [0.0, 32.9, 11.7], "recovery": 160.1, "lost": 9.5, "hhi": 346.0, "top3": 20.7, "domestic": 105.3, "domesticShare": 0.0, "international": 160.1, "pax": 1970158, "lostList": "Palermo", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [527, 162, 242, 437, 746, 555, 494], "intl": [1229988, 275002, 586956, 1036392, 1594675, 1969603, 2244596], "cities": [["Palma de Mallorca", 170599], ["Malaga", 120053], ["Girona", 116682], ["Alicante", 106261], ["Edinburgh", 81486], ["Thessaloniki", 77137]]}, {"name": "Munich", "score": 12.3, "low": 10, "high": 18, "points": [29.8, 5.5, 1.5], "recovery": 86.7, "lost": 1.6, "hhi": 116.0, "top3": 9.0, "domestic": 64.0, "domesticShare": 20.0, "international": 92.4, "pax": 41535931, "lostList": "Dortmund, Hong Kong, Leipzig/Halle", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [9585118, 2545051, 2276750, 4788735, 5712467, 6132830, 6091914], "intl": [38306658, 8547769, 10197082, 26824536, 31296098, 35403101, 37274396], "cities": [["London", 1455523], ["Hamburg", 1281439], ["Frankfurt", 1012212], ["Berlin", 918308], ["Düsseldorf", 912454], ["Istanbul", 904030]]}, {"name": "Dortmund", "score": 12.1, "low": 9, "high": 17, "points": [0.0, 19.4, 16.8], "recovery": 115.2, "lost": 5.6, "hhi": 462.0, "top3": 26.9, "domestic": 27.7, "domesticShare": 7.1, "international": 121.9, "pax": 3129317, "lostList": "Vienna", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [193045, 55457, 33327, 49155, 68211, 53537, 15898], "intl": [2524022, 1163322, 1657480, 2534732, 2863058, 3075780, 3221723], "cities": [["Katowice", 433337], ["Palma de Mallorca", 217659], ["Bucharest", 191352], ["Gdansk", 157261], ["Tirana", 139546], ["Sofia", 126716]]}, {"name": "Frankfurt-Hahn", "score": 10.7, "low": 9, "high": 18, "points": [0.0, 21.5, 10.6], "recovery": 129.9, "lost": 6.2, "hhi": 321.0, "top3": 19.7, "domestic": 133.2, "domesticShare": 0.1, "international": 129.9, "pax": 1814434, "lostList": "Tuzla", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [1004, 377, 602, 422, 1301, 1337, 1293], "intl": [1395451, 377539, 611095, 1346827, 1635622, 1813097, 2152406], "cities": [["London", 154645], ["Palma de Mallorca", 132897], ["Catania", 70017], ["Nador", 63072], ["Tirana", 61318], ["Alicante", 55812]]}, {"name": "Frankfurt", "score": 10.2, "low": 11, "high": 19, "points": [28.5, 2.1, 0.0], "recovery": 87.3, "lost": 0.6, "hhi": 83.0, "top3": 6.7, "domestic": 71.8, "domesticShare": 10.4, "international": 89.1, "pax": 61475563, "lostList": "Innsbruck, Linz", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [7346079, 1890597, 2054818, 4021120, 5156543, 5275663, 5560728], "intl": [63089788, 16847422, 22710641, 44771199, 54103936, 56199900, 57539831], "cities": [["London", 1645621], ["Istanbul", 1286010], ["New York", 1190754], ["Berlin", 1167085], ["Hamburg", 1083599], ["Vienna", 1031037]]}, {"name": "Memmingen", "score": 2.6, "low": 17, "high": 19, "points": [0.0, 0.0, 7.7], "recovery": 188.4, "lost": 0.0, "hhi": 257.0, "top3": 14.2, "domestic": 115.1, "domesticShare": 0.1, "international": 188.5, "pax": 3238276, "lostList": "", "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "nat": [1363, 522, 773, 1604, 1767, 1569, 2013], "intl": [1717340, 688220, 977279, 1986489, 2817192, 3236707, 3666823], "cities": [["Palma de Mallorca", 175503], ["Sofia", 148630], ["Belgrade", 135743], ["Pristina", 134723], ["Tirana", 126629], ["London", 123361]]}], "summary": {"all": 84.70846826019971, "nat": 51.69166361549217, "intl": 92.17166369213895, "first": 87.9}, "backtest": {"auc": {"Fragility score": [57.6, 71.0, 57.9, 62.2, 39.1], "Size and past growth": [65.5, 68.2, 59.1, 64.3, 40.6], "Both together": [65.6, 67.5, 57.6, 63.5, 35.5], "Losing passengers": [50.6, 53.5, 54.3, 52.8, 25.2], "Losing cities": [47.2, 53.1, 47.1, 49.1, 27.5], "Few cities dominate": [58.2, 69.5, 59.1, 62.3, 34.8], "High domestic share": [51.0, 65.8, 58.2, 58.3, 34.1], "Small airport": [71.3, 68.0, 60.0, 66.4, 41.3]}, "intervals": {"score minus simple": [-9.7, 3.8], "both minus simple": [-3.5, 1.0]}, "airports": [171, 195, 182], "german": [["Stuttgart", 72.0, 112.5], ["Dresden", 55.4, 94.6], ["Hannover", 83.0, 116.9], ["Cologne/Bonn", 80.9, 112.5], ["Berlin", 71.4, 102.6], ["Bremen", 81.8, 110.2], ["Leipzig/Halle", 84.2, 108.8], ["Hamburg", 85.8, 106.9], ["Nuremberg", 98.0, 119.1], ["Düsseldorf", 78.6, 99.1], ["Munich", 86.7, 99.1], ["Frankfurt", 87.3, 99.1], ["Dortmund", 115.2, 112.8], ["Paderborn/Lippstadt", 118.0, 103.8], ["Karlsruhe/Baden-Baden", 133.8, 118.1], ["Frankfurt-Hahn", 129.9, 108.9], ["Münster/Osnabrück", 132.8, 91.7], ["Niederrhein (Weeze)", 160.1, 108.9], ["Memmingen", 188.4, 110.7]], "twins": [["Dresden", 1591034, 58.6, 55.4], ["Malmö", 1976261, 52.9, 45.8], ["Alghero", 1385164, 70.9, 116.2], ["Strasbourg", 1276508, 67.7, 96.2], ["Trieste", 779776, 56.7, 168.7], ["Stockholm-Bromma", 2359200, 84.6, 43.0], ["Stavanger", 4055716, 61.1, 93.1], ["Genoa", 1539240, 44.6, 87.2], ["Turin", 3966332, 48.4, 119.1], ["Bergen", 6213531, 59.7, 102.4], ["Kristiansand", 1061944, 68.9, 75.0]]}};
+const LABELS=["Passenger loss","Lost destinations","Concentration"];
+let weights=[1,1,1],selected=airports[0].name;
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const svg=(tag,attrs,text)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e};
+const pct=x=>x.toFixed(1)+"%",int=x=>Math.round(x).toLocaleString("en-GB");
+const short=x=>x>=1e6?(x/1e6).toFixed(1)+"m":Math.round(x/1e3)+"k";
+function tip(node,text){
+  const show=(x,y)=>{const t=$("tip");t.textContent=text;t.style.display="block";t.style.left=Math.max(4,Math.min(x+12,innerWidth-t.offsetWidth-8))+"px";t.style.top=Math.max(4,y-t.offsetHeight-10)+"px"};
+  node.addEventListener("pointermove",e=>show(e.clientX,e.clientY));
+  node.addEventListener("focus",()=>{const r=node.getBoundingClientRect();show(r.left,r.top)});
+  for(const n of["pointerleave","blur"])node.addEventListener(n,()=>$("tip").style.display="none");
+}
+[[pct(airports.find(a=>a.name==="Dresden").recovery),"of 2019 passengers were back in Dresden by 2024"],
+ [pct(summary.all),"recovery across all 19 airports"],
+ [pct(summary.nat),`domestic recovery, against ${pct(summary.intl)} international`],
+ [Math.round(summary.first)+"%","of 10,000 random weightings put Dresden first"]
+].forEach(([v,t])=>{const d=el("div","card tile");d.append(el("b","",v),el("span","muted",t));$("tiles").append(d)});
+LABELS.forEach((name,i)=>{const l=el("label","",name),s=el("input");s.type="range";s.min=0;s.max=2;s.step=.1;s.value=1;
+  s.oninput=()=>{weights[i]=+s.value;ranking()};l.append(s);$("weights").append(l)});
+$("reset").onclick=()=>{weights=[1,1,1];document.querySelectorAll("#weights input").forEach(s=>s.value=1);ranking()};
+function ranking(){
+  const sum=weights.reduce((a,b)=>a+b,0)||1;
+  const list=airports.map(a=>({a,s:a.points.reduce((t,p,i)=>t+p*weights[i],0)/sum})).sort((x,y)=>y.s-x.s);
+  $("ranking").replaceChildren(...list.map(({a,s},i)=>{
+    const r=el("button","row");r.setAttribute("aria-pressed",a.name===selected);
+    const bar=el("span","bar"),fill=el("i");fill.style.width=s+"%";bar.append(fill);
+    r.append(el("span","n",i+1),el("span","",a.name),bar,el("span","n",s.toFixed(0)));
+    r.onclick=()=>{selected=a.name;ranking();detail()};
+    tip(r,LABELS.map((l,k)=>`${a.points[k].toFixed(0).padStart(3)}  ${l}`).join("\n"));
+    return r}));
+}
+function lineChart(a){
+  const W=460,H=210,L=44,R=12,T=12,B=24,max=Math.max(...a.nat,...a.intl)*1.08;
+  const x=i=>L+i*(W-L-R)/(a.years.length-1),y=v=>T+(1-v/max)*(H-T-B);
+  const s=svg("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":`${a.name}: passengers per year, domestic and international`});
+  for(const f of[0,.5,1]){const v=max/1.08*f;s.append(svg("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"var(--line)"}),svg("text",{x:L-6,y:y(v)+4,"text-anchor":"end"},short(v)))}
+  a.years.forEach((t,i)=>s.append(svg("text",{x:x(i),y:H-4,"text-anchor":"middle"},t)));
+  [[a.nat,"var(--s1)"],[a.intl,"var(--s2)"]].forEach(([d,c])=>s.append(svg("polyline",{points:d.map((v,i)=>x(i)+","+y(v)).join(" "),fill:"none",stroke:c,"stroke-width":2,"stroke-linejoin":"round"})));
+  a.years.forEach((t,i)=>{const w=(W-L-R)/(a.years.length-1);const g=svg("rect",{x:x(i)-w/2,y:T,width:w,height:H-T-B,fill:"transparent",tabindex:0});
+    tip(g,`${t}\n${int(a.nat[i])}  domestic\n${int(a.intl[i])}  international`);s.append(g)});
+  return s;
+}
+function detail(){
+  const a=airports.find(a=>a.name===selected),d=$("detail"),facts=el("div","facts");
+  [[pct(a.recovery),"of 2019 passengers"],[pct(a.lost),"of 2019 traffic lost its city*"],[pct(a.top3),"on the top 3 cities"]]
+    .forEach(([v,t])=>{const f=el("div");f.append(el("b","",v),el("span","muted",t));facts.append(f)});
+  const legend=el("div","legend");[["Domestic","--s1"],["International","--s2"]].forEach(([t,c])=>{const s=el("span"),i=el("i");i.style.background=`var(${c})`;s.append(i,t);legend.append(s)});
+  const biggest=a.cities[0][1];
+  const cities=a.cities.map(([c,p])=>{const r=el("div","city"),b=el("span","bar"),f=el("i");f.style.width=100*p/biggest+"%";b.append(f);r.append(el("span","",c),b,el("span","num",int(p)));return r});
+  d.replaceChildren(el("h2","",a.name),
+    el("p","muted",`Across random weightings, 90% of its ranks fall between ${a.low} and ${a.high}.`),facts,
+    el("h3","","Passengers per year"),legend,lineChart(a),
+    el("h3","","Biggest cities in 2024"),...cities,
+    el("h3","","Cities lost since 2019"),el("p","",a.lostList||"None large enough to judge."),
+    el("p","muted","* Of the 2019 traffic on routes big enough to judge."));
+}
+function dots(){
+  const list=airports.filter(a=>a.domesticShare>=5).sort((x,y)=>x.domestic-y.domestic);
+  const W=1000,L=180,R=30,row=28,T=26,H=T+list.length*row+6,max=175,x=v=>L+v/max*(W-L-R);
+  const s=svg("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Domestic and international recovery by airport",style:"min-width:640px"});
+  for(const v of[0,50,100,150])s.append(svg("line",{x1:x(v),x2:x(v),y1:T-4,y2:H,stroke:v===100?"var(--muted)":"var(--line)"}),svg("text",{x:x(v),y:14,"text-anchor":"middle"},v+"%"+(v===100?" = 2019":"")));
+  list.forEach((a,i)=>{const y=T+i*row+row/2;
+    s.append(svg("text",{x:L-14,y:y+4,"text-anchor":"end",style:"fill:var(--ink);font-size:14px"},a.name),
+      svg("line",{x1:x(a.domestic),x2:x(a.international),y1:y,y2:y,stroke:"var(--line)","stroke-width":3}));
+    [[a.domestic,"var(--s1)"],[a.international,"var(--s2)"]].forEach(([v,c])=>s.append(svg("circle",{cx:x(v),cy:y,r:6,fill:c,stroke:"var(--card)","stroke-width":2})));
+    const hit=svg("rect",{x:0,y:y-row/2,width:W,height:row,fill:"transparent",tabindex:0});
+    tip(hit,`${a.name}\n${pct(a.domestic)}  domestic\n${pct(a.international)}  international`);s.append(hit)});
+  const wrap=el("div","scroll");wrap.append(s);$("dots").append(wrap);
+}
+function table(){
+  const head=["Airport","Score","Rank range (90%)","Passengers 2024","Recovery","Lost destinations","Top 3 share","HHI","Domestic recovery","International recovery"];
+  const tr=(cells,tag)=>{const r=el("tr");cells.forEach(c=>r.append(el(tag,"",c)));return r};
+  $("table").append(tr(head,"th"),...airports.map(a=>tr([a.name,a.score.toFixed(1),`${a.low} to ${a.high}`,int(a.pax),pct(a.recovery),pct(a.lost),pct(a.top3),int(a.hhi),pct(a.domestic),pct(a.international)],"td")));
+}
+function twins(){
+  const list=[...backtest.twins].sort((a,b)=>b[3]-a[3]),max=list[0][3];
+  $("twins").append(...list.map(([name,pax,dom,rec])=>{
+    const me=name==="Dresden",r=el("div","city"),b=el("span","bar"),f=el("i"),n=el("span","",name);
+    if(me)n.style.fontWeight=700;f.style.width=100*rec/max+"%";if(!me)f.style.background="var(--muted)";
+    b.append(f);r.append(n,b,el("span","num",pct(rec)));r.tabIndex=0;
+    tip(r,`${name}\n${int(pax)}  passengers in 2019\n${pct(dom)}  domestic`);return r}));
+}
+function auc(){
+  const list=Object.entries(backtest.auc).filter(([k])=>k!=="Both together").sort((a,b)=>b[1][3]-a[1][3]);
+  const W=1000,L=180,R=30,row=30,T=26,H=T+list.length*row+6,x=v=>L+(v-40)/40*(W-L-R);
+  const s=svg("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"How well each signal predicts failure",style:"min-width:640px"});
+  for(const v of[40,50,60,70,80])s.append(svg("line",{x1:x(v),x2:x(v),y1:T-4,y2:H,stroke:v===50?"var(--muted)":"var(--line)"}),svg("text",{x:x(v),y:14,"text-anchor":"middle"},v+"%"+(v===50?" = guessing":"")));
+  list.forEach(([name,v],i)=>{const y=T+i*row+row/2,me=name==="Fragility score",c=me?"var(--s1)":"var(--muted)";
+    s.append(svg("text",{x:L-14,y:y+4,"text-anchor":"end",style:`fill:var(--ink);font-size:14px;font-weight:${me?700:400}`},name));
+    v.slice(0,3).forEach(a=>s.append(svg("circle",{cx:x(a),cy:y,r:4,fill:c,opacity:.4})));
+    s.append(svg("circle",{cx:x(v[3]),cy:y,r:7,fill:c,stroke:"var(--card)","stroke-width":2}));
+    const hit=svg("rect",{x:0,y:y-row/2,width:W,height:row,fill:"transparent",tabindex:0});
+    tip(hit,`${name}\n${pct(v[3])}  average\n${pct(v[0])}  2009 to 2014\n${pct(v[1])}  2014 to 2019\n${pct(v[2])}  2019 to 2024`);s.append(hit)});
+  const wrap=el("div","scroll");wrap.append(s);$("auc").append(wrap);
+}
+ranking();detail();dots();twins();auc();table();
+</script>
+</body>
+</html>

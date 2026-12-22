@@ -1,0 +1,20 @@
+﻿airport_name,pax_2019,pax_2024,recovery_2024,recovery_2025,cities_judged,lost_cities,lost_share,war_share,lost_list,cities_2024,top3_share,hhi,top3_cities,domestic_share_2019,domestic_recovery,international_recovery,loss,loss_points,lost_share_points,hhi_points,score,rank,rank_low,rank_high,first_pct,top5_pct,rank_alt_scaling
+Dresden,1591034,880855,55.4,55.5,11,4,23.2,0.0,"Amsterdam, Basel-Mulhouse, Cologne/Bonn, Stuttgart",8,61.8,1592.0,"Frankfurt, Munich, Antalya",58.6,46.9,67.3,44.6,100.0,80.3,67.0,82.4,1,1,2,87.9,100.0,1
+Nuremberg,4087347,4007520,98.0,109.8,21,8,28.9,0.0,"Düsseldorf, Hamburg, Milan, Munich, Rome, Vienna, Warsaw, Zurich",40,33.0,544.0,"Antalya, Palma de Mallorca, Istanbul",17.2,35.4,111.1,2.0,4.5,100.0,20.5,41.7,2,1,14,5.2,54.8,4
+Leipzig/Halle,2605651,2195121,84.2,81.0,18,3,10.3,0.0,"Cologne/Bonn, Düsseldorf, Stuttgart",20,44.3,934.0,"Antalya, Hurghada, Frankfurt",25.5,45.0,97.7,15.799999999999997,35.4,35.6,37.8,36.3,3,3,7,0.0,87.8,2
+Bremen,2305363,1885743,81.8,86.4,13,2,5.9,0.0,"Girona, Paris",16,45.3,1011.0,"Munich, Frankfurt, Palma de Mallorca",38.5,75.9,85.5,18.200000000000003,40.8,20.4,41.2,34.1,4,3,7,0.0,60.8,2
+Paderborn/Lippstadt,690396,814813,118.0,102.8,3,0,0.0,0.0,,8,77.1,2334.0,"Antalya, Palma de Mallorca, Munich",24.0,64.4,135.0,0.0,0.0,0.0,100.0,33.3,5,1,17,6.9,45.4,13
+Stuttgart,12700428,9138250,72.0,75.4,36,4,5.5,1.4,"Bremen, Dresden, Düsseldorf, Hannover",48,22.3,323.0,"Istanbul, Palma de Mallorca, Antalya",24.6,38.6,82.8,28.0,62.8,19.0,10.7,30.8,6,2,11,0.0,44.2,6
+Münster/Osnabrück,974425,1293887,132.8,129.6,4,0,0.0,0.0,,9,73.1,1989.0,"Antalya, Palma de Mallorca, Munich",38.4,79.7,165.8,0.0,0.0,0.0,84.7,28.2,7,3,18,0.0,33.4,14
+Karlsruhe/Baden-Baden,1333893,1785181,133.8,169.2,8,2,17.9,9.9,"Berlin, Rome",30,31.5,560.0,"Palma de Mallorca, London, Girona",5.2,1.2,141.1,0.0,0.0,61.9,21.2,27.7,8,3,15,0.0,31.7,7
+Hannover,6287084,5215861,83.0,84.8,18,1,3.4,2.0,Stuttgart,23,33.8,591.0,"Antalya, Istanbul, Palma de Mallorca",16.8,63.7,86.8,17.0,38.1,11.8,22.6,24.1,9,7,11,0.0,0.0,5
+Berlin,35627286,25445410,71.4,73.1,41,0,0.0,2.4,,68,15.4,222.0,"London, Frankfurt, Istanbul",23.2,35.6,82.3,28.599999999999994,64.1,0.0,6.2,23.4,10,3,17,0.0,25.2,16
+Cologne/Bonn,12350829,9994073,80.9,81.4,28,3,3.3,1.2,"Copenhagen, Dresden, Warsaw",54,29.1,427.0,"Antalya, Palma de Mallorca, Istanbul",25.3,26.1,99.5,19.099999999999994,42.8,11.4,15.3,23.2,11,6,14,0.0,1.4,8
+Düsseldorf,25476454,20016636,78.6,82.5,43,2,1.9,2.6,"Abu Dhabi, Dresden",63,18.5,228.0,"Palma de Mallorca, Istanbul, Antalya",16.6,38.8,86.5,21.400000000000006,48.0,6.6,6.4,20.3,12,4,15,0.0,8.7,11
+Hamburg,17274029,14828359,85.8,85.5,27,2,4.7,1.2,"Cologne/Bonn, Nuremberg",41,22.5,340.0,"Munich, Frankfurt, Palma de Mallorca",29.6,56.6,98.2,14.200000000000003,31.8,16.3,11.4,19.8,13,9,13,0.0,0.0,9
+Niederrhein (Weeze),1230515,1970158,160.1,182.5,9,1,9.5,9.5,Palermo,32,20.7,346.0,"Palma de Mallorca, Malaga, Girona",0.0,105.3,160.1,0.0,0.0,32.9,11.7,14.9,14,5,17,0.0,6.6,10
+Munich,47891776,41535931,86.7,90.6,93,3,1.6,3.3,"Dortmund, Hong Kong, Leipzig/Halle",134,9.0,116.0,"London, Hamburg, Frankfurt",20.0,64.0,92.4,13.299999999999997,29.8,5.5,1.5,12.3,15,10,18,0.0,0.0,17
+Dortmund,2717067,3129317,115.2,119.2,16,1,5.6,3.7,Vienna,35,26.9,462.0,"Katowice, Palma de Mallorca, Bucharest",7.1,27.7,121.9,0.0,0.0,19.4,16.8,12.1,16,9,17,0.0,0.0,11
+Frankfurt-Hahn,1396455,1814434,129.9,154.2,11,1,6.2,0.0,Tuzla,36,19.7,321.0,"London, Palma de Mallorca, Catania",0.1,133.2,129.9,0.0,0.0,21.5,10.6,10.7,17,9,18,0.0,0.0,15
+Frankfurt,70435867,61475563,87.3,89.6,134,2,0.6,2.5,"Innsbruck, Linz",184,6.7,83.0,"London, Istanbul, New York",10.4,71.8,89.1,12.700000000000003,28.5,2.1,0.0,10.2,18,11,19,0.0,0.0,18
+Memmingen,1718703,3238276,188.4,213.5,14,0,0.0,9.1,,49,14.2,257.0,"Palma de Mallorca, Sofia, Belgrade",0.1,115.1,188.5,0.0,0.0,0.0,7.7,2.6,19,17,19,0.0,0.0,19
