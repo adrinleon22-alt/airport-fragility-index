@@ -14,7 +14,7 @@ Below Dresden, the exact order depends on the weights and should not be quoted.
 - [Memo for Dresden Airport](MEMO.md)
 - [Decisions and their trade-offs](DECISIONS.md)
 - [Backtest rules, fixed before the results](RULES.md)
-- Dashboard: open `docs/index.html`
+- [Live dashboard](https://adrinleon22-alt.github.io/airport-fragility-index/)
 
 ## Run it
 
